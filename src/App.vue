@@ -1,12 +1,12 @@
 <script setup>
 import {ref} from 'vue'
 let movies = [
-    {
-  title: 'Дюна: Частина 3',
-  genre: 'Пригоди, фантастика, екшн, драма',
-  price: 180,
-  poster: '/images/Dune.png'
-},
+  {
+    title: 'Дюна: Частина 3',
+    genre: 'Пригоди, фантастика, екшн, драма',
+    price: 180,
+    poster: '/images/Dune.png'
+  },
   {
     title: 'Голодн ігри: Світанок перед Жнивами',
     genre: 'фентезі, екшн, фантастика',
@@ -24,6 +24,12 @@ let movies = [
 let selectedMovie= ref(0);
 let time = ref('14:00');
 let count = ref(1);
+let message=''
+let tickets = ref([
+  {"14:00":20,"16:00":5,"18:00":9,"20:00":3},
+  {"14:00":10,"16:00":2,"18:00":0,"20:00":1},
+  {"14:00":12,"16:00":6,"18:00":2,"20:00":0}
+])
 
 function selectMovie(index){
   selectedMovie.value = index;
@@ -33,15 +39,27 @@ function selectTime(newTime){
   time.value = newTime;
 }
 function increase(){
-  if (count.value <6){
+  if (count.value <6 && count.value < tickets.value[selectedMovie.value][time.value]){
     count.value ++;
   }
 }
-function decrease(){
-  if (count.value >1){
-    count.value --;
+
+
+function decrease() {
+  if (count.value > 1) {
+    count.value--;
   }
 }
+function reserve() {
+  let movie = movies[selectedMovie.value];
+  let seats = tickets.value[selectedMovie.value][time.value];
+  if (message !== "" || count.value > seats) {
+    return;
+  }
+  tickets.value[selectedMovie.value][time.value] -= count.value;
+  message = `${movie.title}|${time.value}|Квитків:${count.value}|${count.value * movie.price} грн.`;;
+}
+
 
 
 </script>
@@ -70,6 +88,9 @@ function decrease(){
           <button type="button" @click = 'selectTime("20:00")'>20:00</button>
         </div>
         <p>Обраний час: {{ time }}</p>
+        <p v-if="tickets[selectedMovie][time]===0" class="sold">Квитки продано</p>
+        <p v-else-if="tickets[selectedMovie][time]<=5" class="status">Мало квитків: {{ tickets[selectedMovie][time] }} шт.</p>
+        <p v-else class="status out-of-stock">Вільних місць: {{ tickets[selectedMovie][time] }} шт.</p>
 
         <h3>Кількість квитків</h3>
         <div class="quantity">
@@ -187,5 +208,14 @@ button:disabled {
 .message {
   color: #86efac;
   min-height: 20px;
+}
+.status{
+  padding:10px;
+  border-radius:5px;
+  font-weight: 12
+}
+.low{
+  background: #67573c;
+  color: #ffffff;
 }
 </style>
